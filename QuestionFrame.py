@@ -13,19 +13,24 @@ class QuestionFrame:
         self.answer_labels = []
         self.last_answer_index = None
 
-        # Read the CSV file.
+        # ---------------------------------------------------------
+        # Read the CSV file
+        # ---------------------------------------------------------
         csv_reader = CSVReader(csv_file)
         csv_reader.read_csv()
         self.questions = csv_reader.get_data()
 
         if not self.questions:
-            raise ValueError("The CSV file does not contain any questions.")
+            raise ValueError(
+                "The CSV file does not contain any questions."
+            )
 
-        # Create the main window.
+        # ---------------------------------------------------------
+        # Main window
+        # ---------------------------------------------------------
         self.root = tk.Tk()
         self.root.title("Question Frame")
 
-        # Maximize the window.
         try:
             self.root.state("zoomed")
         except tk.TclError:
@@ -52,7 +57,7 @@ class QuestionFrame:
         )
 
         # ---------------------------------------------------------
-        # Main frame
+        # Main content frame
         # ---------------------------------------------------------
         self.main_frame = tk.Frame(self.root)
         self.main_frame.pack(
@@ -60,15 +65,19 @@ class QuestionFrame:
             expand=True,
         )
 
-        # One row filling the available height.
-        self.main_frame.grid_rowconfigure(0, weight=1)
+        self.main_frame.grid_rowconfigure(
+            0,
+            weight=1,
+        )
 
-        # 80% answers and 20% timer.
+        # 80% answers
         self.main_frame.grid_columnconfigure(
             0,
             weight=4,
             uniform="main_columns",
         )
+
+        # 20% timer
         self.main_frame.grid_columnconfigure(
             1,
             weight=1,
@@ -76,11 +85,10 @@ class QuestionFrame:
         )
 
         # ---------------------------------------------------------
-        # Answers frame: 80%
+        # Answers frame — 80%
         # ---------------------------------------------------------
         self.answers_frame = tk.Frame(
             self.main_frame,
-            bg=self.root.cget("bg"),
         )
         self.answers_frame.grid(
             row=0,
@@ -93,9 +101,34 @@ class QuestionFrame:
             for row in self.questions
         )
 
+        # Each answer consists of:
+        # 1. A black number label
+        # 2. A red answer label
         for _ in range(max_answers):
-            label = tk.Label(
+            answer_row = tk.Frame(
                 self.answers_frame,
+            )
+            answer_row.pack(
+                fill=tk.X,
+                padx=20,
+                pady=5,
+            )
+
+            number_label = tk.Label(
+                answer_row,
+                text="",
+                font=("Arial", 42),
+                fg="black",
+                anchor="n",
+                justify=tk.RIGHT,
+            )
+            number_label.pack(
+                side=tk.LEFT,
+                anchor="n",
+            )
+
+            answer_label = tk.Label(
+                answer_row,
                 text="",
                 font=("Arial", 42),
                 fg="red",
@@ -103,15 +136,19 @@ class QuestionFrame:
                 anchor="w",
                 wraplength=800,
             )
-            label.pack(
+            answer_label.pack(
+                side=tk.LEFT,
                 fill=tk.X,
-                padx=20,
-                pady=5,
+                expand=True,
+                anchor="w",
             )
-            self.answer_labels.append(label)
+
+            self.answer_labels.append(
+                (number_label, answer_label)
+            )
 
         # ---------------------------------------------------------
-        # Timer frame: 20%
+        # Timer frame — 20%
         # ---------------------------------------------------------
         self.timer_frame = tk.Frame(
             self.main_frame,
@@ -123,14 +160,14 @@ class QuestionFrame:
             sticky="nsew",
         )
 
-        # Timer variables.
+        # Timer variables
         self.timer_running = False
         self.timer_paused = False
         self.default_timer_value = 60
         self.remaining_time = self.default_timer_value
         self.timer_after_id = None
 
-        # Timer display.
+        # Timer label
         self.timer_label = tk.Label(
             self.timer_frame,
             text=str(self.default_timer_value),
@@ -142,6 +179,7 @@ class QuestionFrame:
             pady=(30, 20),
         )
 
+        # Set timer button
         self.set_button = tk.Button(
             self.timer_frame,
             text="Ayarla",
@@ -154,6 +192,7 @@ class QuestionFrame:
             pady=10,
         )
 
+        # Start timer button
         self.start_button = tk.Button(
             self.timer_frame,
             text="Başla",
@@ -166,6 +205,7 @@ class QuestionFrame:
             pady=5,
         )
 
+        # Pause timer button
         self.pause_button = tk.Button(
             self.timer_frame,
             text="Durdur",
@@ -178,6 +218,7 @@ class QuestionFrame:
             pady=5,
         )
 
+        # Reset timer button
         self.reset_button = tk.Button(
             self.timer_frame,
             text="Sıfırla",
@@ -197,67 +238,106 @@ class QuestionFrame:
             "<Right>",
             lambda event: self.bring_next_question(),
         )
+
         self.root.bind(
             "<Left>",
             lambda event: self.bring_previous_question(),
         )
+
         self.root.bind(
             "<Key>",
             self.key_pressed,
         )
+
         self.root.bind(
             "<Escape>",
-            lambda event: self.root.destroy(),
+            lambda event: self.close_window(),
         )
 
         self.root.bind(
             "a",
             lambda event: self.set_timer(),
         )
+
         self.root.bind(
             "b",
             lambda event: self.start_timer(),
         )
+
         self.root.bind(
             "d",
             lambda event: self.pause_timer(),
         )
+
         self.root.bind(
             "s",
             lambda event: self.reset_timer(),
         )
 
-        # Update wrapping when the window or answer frame changes size.
+        # Update wrapping when window size changes
         self.root.bind(
             "<Configure>",
             self.update_wraplength,
         )
 
+        # Handle normal window closing
+        self.root.protocol(
+            "WM_DELETE_WINDOW",
+            self.close_window,
+        )
+
+    # -------------------------------------------------------------
+    # Application methods
+    # -------------------------------------------------------------
     def run(self):
         self.bring_next_question()
         self.root.mainloop()
 
+    def close_window(self):
+        self.cancel_timer_update()
+        self.root.destroy()
+
+    # -------------------------------------------------------------
+    # Question and answer methods
+    # -------------------------------------------------------------
     def layout_questions_and_answers(self):
         current_row = self.questions[self.count]
 
         question = current_row[0]
         answers = current_row[1:]
 
-        self.question_label.config(text=question)
+        self.question_label.config(
+            text=question
+        )
 
         for index, answer in enumerate(answers):
             masked_answer = self.mask_answer(answer)
 
-            self.answer_labels[index].config(
-                text=f"{index + 1}. {masked_answer.upper()}"
+            number_label, answer_label = (
+                self.answer_labels[index]
             )
 
-        # Clear labels that are not needed for this question.
+            # Enumeration number is black
+            number_label.config(
+                text=f"{index + 1}. "
+            )
+
+            # Answer text is red
+            answer_label.config(
+                text=masked_answer.upper()
+            )
+
+        # Clear unused answer rows
         for index in range(
             len(answers),
             len(self.answer_labels),
         ):
-            self.answer_labels[index].config(text="")
+            number_label, answer_label = (
+                self.answer_labels[index]
+            )
+
+            number_label.config(text="")
+            answer_label.config(text="")
 
         self.last_answer_index = None
 
@@ -265,13 +345,14 @@ class QuestionFrame:
         masked_words = []
 
         for word in answer.split():
-            if not word:
-                continue
+            if len(word) == 1:
+                masked_word = word
+            else:
+                masked_word = (
+                    word[0]
+                    + self.sep_char * (len(word) - 1)
+                )
 
-            masked_word = (
-                word[0]
-                + self.sep_char * (len(word) - 1)
-            )
             masked_words.append(masked_word)
 
         return " ".join(masked_words)
@@ -297,10 +378,16 @@ class QuestionFrame:
         if not 0 <= answer_index < number_of_answers:
             return
 
-        answer = self.questions[self.count][answer_index + 1]
+        answer = self.questions[self.count][
+            answer_index + 1
+        ]
 
-        self.answer_labels[answer_index].config(
-            text=f"{answer_index + 1}. {answer.upper()}"
+        _, answer_label = self.answer_labels[
+            answer_index
+        ]
+
+        answer_label.config(
+            text=answer.upper()
         )
 
         self.last_answer_index = answer_index
@@ -315,13 +402,12 @@ class QuestionFrame:
 
         masked_answer = self.mask_answer(answer)
 
-        self.answer_labels[
+        _, answer_label = self.answer_labels[
             self.last_answer_index
-        ].config(
-            text=(
-                f"{self.last_answer_index + 1}. "
-                f"{masked_answer.upper()}"
-            )
+        ]
+
+        answer_label.config(
+            text=masked_answer.upper()
         )
 
         self.last_answer_index = None
@@ -334,6 +420,9 @@ class QuestionFrame:
         elif event.char.lower() == "q":
             self.undo()
 
+    # -------------------------------------------------------------
+    # Dynamic word wrapping
+    # -------------------------------------------------------------
     def update_wraplength(self, event=None):
         root_width = self.root.winfo_width()
         answers_width = self.answers_frame.winfo_width()
@@ -342,21 +431,32 @@ class QuestionFrame:
             wraplength=max(root_width - 40, 100)
         )
 
-        for label in self.answer_labels:
-            label.config(
-                wraplength=max(answers_width - 40, 100)
+        for _, answer_label in self.answer_labels:
+            answer_label.config(
+                wraplength=max(
+                    answers_width - 120,
+                    100,
+                )
             )
 
-    # ---------------------------------------------------------
+    # -------------------------------------------------------------
     # Timer methods
-    # ---------------------------------------------------------
+    # -------------------------------------------------------------
     def start_timer(self):
         if self.timer_running and not self.timer_paused:
             return
 
         self.timer_running = True
         self.timer_paused = False
-        self.pause_button.config(text="Durdur")
+
+        self.pause_button.config(
+            text="Durdur"
+        )
+
+        # Display the current value immediately
+        self.timer_label.config(
+            text=str(self.remaining_time)
+        )
 
         self.schedule_timer_update()
 
@@ -367,10 +467,15 @@ class QuestionFrame:
         self.timer_paused = not self.timer_paused
 
         if self.timer_paused:
-            self.pause_button.config(text="Devam Et")
+            self.pause_button.config(
+                text="Devam Et"
+            )
             self.cancel_timer_update()
+
         else:
-            self.pause_button.config(text="Durdur")
+            self.pause_button.config(
+                text="Durdur"
+            )
             self.schedule_timer_update()
 
     def reset_timer(self):
@@ -383,21 +488,29 @@ class QuestionFrame:
         self.timer_label.config(
             text=str(self.remaining_time)
         )
-        self.pause_button.config(text="Durdur")
+
+        self.pause_button.config(
+            text="Durdur"
+        )
 
     def update_timer(self):
         self.timer_after_id = None
 
-        if not self.timer_running or self.timer_paused:
+        if not self.timer_running:
             return
 
-        self.timer_label.config(
-            text=str(self.remaining_time)
-        )
+        if self.timer_paused:
+            return
 
         if self.remaining_time > 0:
             self.remaining_time -= 1
+
+            self.timer_label.config(
+                text=str(self.remaining_time)
+            )
+
             self.schedule_timer_update()
+
         else:
             self.timer_running = False
 
@@ -411,7 +524,9 @@ class QuestionFrame:
 
     def cancel_timer_update(self):
         if self.timer_after_id is not None:
-            self.root.after_cancel(self.timer_after_id)
+            self.root.after_cancel(
+                self.timer_after_id
+            )
             self.timer_after_id = None
 
     def set_timer(self):
@@ -436,4 +551,7 @@ class QuestionFrame:
         self.timer_label.config(
             text=str(self.remaining_time)
         )
-        self.pause_button.config(text="Durdur")
+
+        self.pause_button.config(
+            text="Durdur"
+        )
