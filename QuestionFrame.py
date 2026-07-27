@@ -94,7 +94,7 @@ class QuestionFrame:
             # Mask the last revealed answer again
             answer = self.questions[self.count][self.last_answer_index + 1]
             masked_answer = " ".join([word[0] + self.sep_char * (len(word) - 1) for word in answer.split()])
-            self.answer_labels[self.last_answer_index].config(text=f"{self.last_answer_index + 1}. {masked_answer}")
+            self.answer_labels[self.last_answer_index].config(text=f"{self.last_answer_index + 1}. {masked_answer.upper()}")
             self.last_answer_index = None
 
     def key_pressed(self, event):
