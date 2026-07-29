@@ -4,9 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="581f35ed-ca0d-40cc-b0ed-7560bc46f40b" name="Changes" comment="Timer Eklendi">
+    <list default="true" id="581f35ed-ca0d-40cc-b0ed-7560bc46f40b" name="Changes" comment="Numaralandırma sayıları siyah yapıldı">
+      <change afterPath="$PROJECT_DIR$/IntroFrame.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/QuestionFrame.py" beforeDir="false" afterPath="$PROJECT_DIR$/QuestionFrame.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,9 +25,9 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 5
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
   <component name="ProjectId" id="3H5GbXQQqNkXnfyx5VhGXtFH5EX" />
   <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
@@ -158,13 +160,33 @@
       <option name="project" value="LOCAL" />
       <updated>1785177476928</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="Numaralandırma sayıları siyah yapıldı">
+      <option name="closed" value="true" />
+      <created>1785177768785</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1785177768785</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Initial" />
     <MESSAGE value="Deneme" />
     <MESSAGE value="Timer Eklendi" />
-    <option name="LAST_COMMIT_MESSAGE" value="Timer Eklendi" />
+    <MESSAGE value="Numaralandırma sayıları siyah yapıldı" />
+    <option name="LAST_COMMIT_MESSAGE" value="Numaralandırma sayıları siyah yapıldı" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/IntroFrame.py</url>
+          <line>56</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>

@@ -1,5 +1,6 @@
 import tkinter as tk
 import tkinter.simpledialog as simpledialog
+import pygame
 
 from CSVReader import CSVReader
 
@@ -7,11 +8,20 @@ from CSVReader import CSVReader
 class QuestionFrame:
     sep_char = "_"
 
-    def __init__(self, csv_file):
+    def __init__(self, csv_file, timer_value=60):
+        self.default_timer_value = timer_value  # Use the passed timer value
+        self.remaining_time = self.default_timer_value
         self.count = -1
         self.questions = []
         self.answer_labels = []
         self.last_answer_index = None
+
+        # Initialize pygame mixer
+        pygame.mixer.init()
+
+        # Load sound files
+        self.correct_sound = pygame.mixer.Sound("dogru_ses.mp3")
+        self.wrong_sound = pygame.mixer.Sound("yanlis_ses.mp3")
 
         # ---------------------------------------------------------
         # Read the CSV file
@@ -29,7 +39,7 @@ class QuestionFrame:
         # Main window
         # ---------------------------------------------------------
         self.root = tk.Tk()
-        self.root.title("Question Frame")
+        self.root.title("SORULAR")
 
         try:
             self.root.state("zoomed")
@@ -55,6 +65,9 @@ class QuestionFrame:
             padx=20,
             pady=10,
         )
+
+        # Set the initial text for the question label
+        self.question_label.config(text="CEVAP VER BORNOVA")
 
         # ---------------------------------------------------------
         # Main content frame
@@ -95,6 +108,11 @@ class QuestionFrame:
             column=0,
             sticky="nsew",
         )
+
+        # Ensure all answer labels are empty
+        for number_label, answer_label in self.answer_labels:
+            number_label.config(text="")
+            answer_label.config(text="")
 
         max_answers = max(
             len(row) - 1
@@ -163,7 +181,6 @@ class QuestionFrame:
         # Timer variables
         self.timer_running = False
         self.timer_paused = False
-        self.default_timer_value = 60
         self.remaining_time = self.default_timer_value
         self.timer_after_id = None
 
@@ -234,57 +251,22 @@ class QuestionFrame:
         # ---------------------------------------------------------
         # Keyboard bindings
         # ---------------------------------------------------------
-        self.root.bind(
-            "<Right>",
-            lambda event: self.bring_next_question(),
-        )
-
-        self.root.bind(
-            "<Left>",
-            lambda event: self.bring_previous_question(),
-        )
-
-        self.root.bind(
-            "<Key>",
-            self.key_pressed,
-        )
-
-        self.root.bind(
-            "<Escape>",
-            lambda event: self.close_window(),
-        )
-
-        self.root.bind(
-            "a",
-            lambda event: self.set_timer(),
-        )
-
-        self.root.bind(
-            "b",
-            lambda event: self.start_timer(),
-        )
-
-        self.root.bind(
-            "d",
-            lambda event: self.pause_timer(),
-        )
-
-        self.root.bind(
-            "s",
-            lambda event: self.reset_timer(),
-        )
+        self.root.bind("<Right>",lambda event: self.bring_next_question())
+        self.root.bind("<Left>", lambda event: self.bring_previous_question())
+        self.root.bind("<Key>", self.key_pressed)
+        self.root.bind("<Escape>", lambda event: self.close_window())
+        self.root.bind("<Return>", lambda event: self.bring_next_question())
+        self.root.bind("<space>", lambda event: self.bring_next_question())
+        self.root.bind("a", lambda event: self.set_timer())
+        self.root.bind("b", lambda event: self.start_timer())
+        self.root.bind("d", lambda event: self.pause_timer())
+        self.root.bind("s", lambda event: self.reset_timer())
 
         # Update wrapping when window size changes
-        self.root.bind(
-            "<Configure>",
-            self.update_wraplength,
-        )
+        self.root.bind("<Configure>", self.update_wraplength)
 
         # Handle normal window closing
-        self.root.protocol(
-            "WM_DELETE_WINDOW",
-            self.close_window,
-        )
+        self.root.protocol("WM_DELETE_WINDOW", self.close_window)
 
     # -------------------------------------------------------------
     # Application methods
@@ -416,6 +398,10 @@ class QuestionFrame:
         if event.char.isdigit():
             answer_index = int(event.char) - 1
             self.show_answer(answer_index)
+            self.correct_sound.play()
+
+        elif event.char.lower() == "y":
+            self.wrong_sound.play()
 
         elif event.char.lower() == "q":
             self.undo()
